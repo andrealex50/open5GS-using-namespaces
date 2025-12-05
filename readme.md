@@ -157,87 +157,94 @@ sudo ip netns exec ns-gnb2 ping -I uesimtun0 -c 4 8.8.8.8
 
 ```mermaid
 flowchart TB
-    subgraph Host_Machine ["Host Linux (Infraestrutura)"]
+    subgraph Host ["Host Linux (Infraestrutura)"]
         
-        subgraph Bridge_Network ["Rede Bridge (br-5g)"]
+        subgraph Bridge ["Rede Bridge (br-5g) - 10.100.0.0/24"]
             direction TB
             
-            subgraph Core_Control_Plane ["5G Core - Control Plane"]
+            subgraph Control_Plane ["Control Plane"]
+                direction TB
+                NRF("<b>NRF</b><br/>IP: 10.100.0.10<br/>Port: 7777"):::cp
+                SCP("<b>SCP</b><br/>IP: 10.100.0.200<br/>Port: 7777"):::cp
+                
+                subgraph Auth_Data ["Dados e Autenticação"]
+                    direction LR
+                    UDM("<b>UDM</b><br/>IP: 10.100.0.12"):::cp
+                    AUSF("<b>AUSF</b><br/>IP: 10.100.0.11"):::cp
+                    UDR("<b>UDR</b><br/>IP: 10.100.0.20"):::cp
+                    Mongo[("<b>MongoDB</b><br/>IP: 10.100.0.1<br/>Port: 27017")]:::db
+                end
+
+                subgraph Policy_Slice ["Políticas e Slicing"]
+                    direction LR
+                    PCF("<b>PCF</b><br/>IP: 10.100.0.13"):::cp
+                    NSSF("<b>NSSF</b><br/>IP: 10.100.0.14"):::cp
+                    BSF("<b>BSF</b><br/>IP: 10.100.0.15"):::cp
+                end
+
+                subgraph Mobility_Session ["Gestão"]
+                    direction LR
+                    AMF("<b>AMF</b><br/>IP: 10.100.0.5<br/>NGAP: 38412"):::main_cp
+                    SMF("<b>SMF</b><br/>IP: 10.100.0.4<br/>PFCP: 8805"):::main_cp
+                end
+            end
+            
+            subgraph User_Plane ["User Plane"]
                 direction LR
-                style Core_Control_Plane fill:#e1f5fe,stroke:#01579b
-                
-                AMF("AMF<br/>(amf.yaml)"):::nf
-                SMF("SMF<br/>(smf.yaml)"):::nf
-                NRF("NRF<br/>(nrf.yaml)"):::nf
-                PCF("PCF<br/>(pcf.yaml)"):::nf
-                AUSF("AUSF<br/>(ausf.yaml)"):::nf
-                UDM("UDM<br/>(udm.yaml)"):::nf
-                
-                NRF --- AMF & SMF & PCF & AUSF & UDM
-                AUSF --- UDM
-                AMF --- SMF
-                AMF --- PCF
-            end
-
-            subgraph Databases ["Persistência"]
-                MongoDB[("MongoDB<br/>(Subscritores)")]:::db
-                UDM -.-> MongoDB
-            end
-            
-            subgraph User_Plane ["User Plane (Data Path)"]
-                UPF1("UPF Principal<br/>(upf.yaml)"):::nf
-                UPF2("UPF Secundário<br/>(upf2.yaml)"):::nf
+                UPF1("<b>UPF 1</b> (Internet)<br/>IP: 10.100.0.7<br/>Subnet: 10.45.0.0/16"):::up
+                UPF2("<b>UPF 2</b> (Slice2)<br/>IP: 10.100.0.8<br/>Subnet: 10.46.0.0/16"):::up
             end
         end
 
-        subgraph Namespace_1 ["Namespace: ns-gnb1"]
-            style Namespace_1 fill:#fff3e0,stroke:#e65100
-            
-            GNB1["gNodeB 1<br/>(gnb1.yaml)"]:::ran
-            UE1["UE 1<br/>(ue1.yaml)"]:::ue
-            Interface_Tun1[["uesimtun0<br/>(IP do UE)"]]:::int
-            
-            UE1 -- Rádio (Simulado) --> GNB1
-            UE1 -.-> Interface_Tun1
-        end
+        subgraph RAN ["Radio Access Network (UERANSIM)"]
+            direction LR
+            subgraph NS_GNB1 ["Namespace: ns-gnb1"]
+                GNB1("<b>gNB 1</b><br/>IP: 10.100.0.30<br/>TAC: 1"):::ran
+                UE1("<b>UE 1</b><br/>Tun: 10.45.0.x"):::ue
+            end
 
-        subgraph Namespace_2 ["Namespace: ns-gnb2"]
-            style Namespace_2 fill:#fff3e0,stroke:#e65100
-            
-            GNB2["gNodeB 2<br/>(gnb2.yaml)"]:::ran
-            UE2["UE 2<br/>(ue2.yaml)"]:::ue
-            Interface_Tun2[["uesimtun0<br/>(IP do UE)"]]:::int
-            
-            UE2 -- Rádio (Simulado) --> GNB2
-            UE2 -.-> Interface_Tun2
+            subgraph NS_GNB2 ["Namespace: ns-gnb2"]
+                GNB2("<b>gNB 2</b><br/>IP: 10.100.0.31<br/>TAC: 2"):::ran
+                UE2("<b>UE 2</b><br/>Tun: 10.46.0.x"):::ue
+            end
         end
 
     end
 
-    subgraph Internet ["Internet / Data Network"]
-        DN((World Wide Web)):::web
+    subgraph Internet ["Internet"]
+        WWW((World Wide Web)):::ext
     end
 
-    %% Ligações Lógicas (Interfaces 3GPP)
-    GNB1 -- "N2 (SCTP)<br/>Control" --> AMF
-    GNB2 -- "N2 (SCTP)<br/>Control" --> AMF
+    %% Ligações
+    GNB1 -- "N2 (SCTP)" --> AMF
+    GNB2 -- "N2 (SCTP)" --> AMF
+    GNB1 -- "N3 (GTP)" --> UPF1
+    GNB2 -- "N3 (GTP)" --> UPF2
     
-    GNB1 -- "N3 (GTP-U)<br/>User Data" --> UPF1
-    GNB2 -- "N3 (GTP-U)<br/>User Data" --> UPF2
+    AMF <--> SMF
+    SMF <--> UPF1
+    SMF <--> UPF2
     
-    SMF -. "N4 (PFCP)" .- UPF1
-    SMF -. "N4 (PFCP)" .- UPF2
+    UPF1 -- NAT --> WWW
+    UPF2 -- NAT --> WWW
 
-    UPF1 -- "N6 (IP)" --> DN
-    UPF2 -- "N6 (IP)" --> DN
+    UE1 -.-> GNB1
+    UE2 -.-> GNB2
+
+    %% Ligações de Dados
+    UDR -.-> Mongo
+    UDM <--> UDR
+    AUSF <--> UDM
+    AMF <--> AUSF
 
     %% Estilos
-    classDef nf fill:#bbdefb,stroke:#1565c0,color:black,font-weight:bold;
-    classDef ran fill:#ffccbc,stroke:#bf360c,color:black,font-weight:bold;
-    classDef ue fill:#d1c4e9,stroke:#4527a0,color:black,font-weight:bold;
+    classDef cp fill:#e1f5fe,stroke:#01579b,color:black;
+    classDef main_cp fill:#81d4fa,stroke:#01579b,stroke-width:2px,color:black;
     classDef db fill:#c8e6c9,stroke:#2e7d32,color:black;
-    classDef int fill:#fff9c4,stroke:#fbc02d,color:black,stroke-dasharray: 5 5;
-    classDef web fill:#b2ebf2,stroke:#006064,color:black;
+    classDef up fill:#ffccbc,stroke:#bf360c,stroke-width:2px,color:black;
+    classDef ran fill:#ffe0b2,stroke:#e65100,stroke-width:2px,color:black;
+    classDef ue fill:#d1c4e9,stroke:#4527a0,color:black;
+    classDef ext fill:#b2ebf2,stroke:#006064,color:black;
 ```
 
 ---
