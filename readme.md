@@ -1,6 +1,6 @@
 # Implementação Open5GS + UERANSIM com Namespaces
 
-Este projeto implementa um Core 5G (Open5GS) e simula a Rede de Acesso (UERANSIM) utilizando namespaces Linux para isolamento de rede.
+Implementação de Core 5G e RAN (Open5GS/UERANSIM) usando namespaces Linux. Cada NF corre no seu próprio namespace, o que garante isolamento e organização.
 
 ---
 
@@ -264,5 +264,4 @@ flowchart TB
 
 ## Notas Importantes
 
-- Os namespaces permitem isolamento completo entre diferentes gNodeBs e UEs
 - A interface `uesimtun0` é criada automaticamente pelo UERANSIM quando o UE se conecta com sucesso
