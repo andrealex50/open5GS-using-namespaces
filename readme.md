@@ -157,77 +157,76 @@ sudo ip netns exec ns-gnb2 ping -I uesimtun0 -c 4 8.8.8.8
 
 ```mermaid
 flowchart TB
-    subgraph Host ["Host Linux (Infraestrutura)"]
+    subgraph Host ["Host Linux (127.0.0.1)"]
         
-        subgraph Bridge ["Rede Bridge (br-5g) - 10.100.0.0/24"]
+        subgraph Bridge ["Rede de Gestão (Bridge br-5g: 10.100.0.0/24)"]
             direction TB
             
-            subgraph Control_Plane ["Control Plane"]
+            subgraph Control_Plane ["Control Plane (Sinalização)"]
                 direction TB
-                NRF("<b>NRF</b><br/>IP: 10.100.0.10<br/>Port: 7777"):::cp
-                SCP("<b>SCP</b><br/>IP: 10.100.0.200<br/>Port: 7777"):::cp
+                NRF("<b>NRF</b><br/>10.100.0.10"):::cp
+                SCP("<b>SCP</b><br/>10.100.0.200"):::cp
                 
-                subgraph Auth_Data ["Dados e Autenticação"]
+                subgraph Auth_Data ["Dados & Auth"]
                     direction LR
-                    UDM("<b>UDM</b><br/>IP: 10.100.0.12"):::cp
-                    AUSF("<b>AUSF</b><br/>IP: 10.100.0.11"):::cp
-                    UDR("<b>UDR</b><br/>IP: 10.100.0.20"):::cp
-                    Mongo[("<b>MongoDB</b><br/>IP: 10.100.0.1<br/>Port: 27017")]:::db
+                    UDM("<b>UDM</b><br/>10.100.0.12"):::cp
+                    AUSF("<b>AUSF</b><br/>10.100.0.11"):::cp
+                    UDR("<b>UDR</b><br/>10.100.0.20"):::cp
+                    Mongo[("<b>MongoDB</b><br/>10.100.0.1")]:::db
                 end
 
-                subgraph Policy_Slice ["Políticas e Slicing"]
+                subgraph Policy_Slice ["Políticas & Slicing"]
                     direction LR
-                    PCF("<b>PCF</b><br/>IP: 10.100.0.13"):::cp
-                    NSSF("<b>NSSF</b><br/>IP: 10.100.0.14"):::cp
-                    BSF("<b>BSF</b><br/>IP: 10.100.0.15"):::cp
+                    PCF("<b>PCF</b><br/>10.100.0.13"):::cp
+                    NSSF("<b>NSSF</b><br/>10.100.0.14"):::cp
+                    BSF("<b>BSF</b><br/>10.100.0.15"):::cp
                 end
 
-                subgraph Mobility_Session ["Gestão"]
+                subgraph Main_Control ["Gestão de Sessão & Mobilidade"]
                     direction LR
-                    AMF("<b>AMF</b><br/>IP: 10.100.0.5<br/>NGAP: 38412"):::main_cp
-                    SMF("<b>SMF</b><br/>IP: 10.100.0.4<br/>PFCP: 8805"):::main_cp
+                    AMF("<b>AMF</b><br/>10.100.0.5"):::main_cp
+                    SMF("<b>SMF</b><br/>10.100.0.4"):::main_cp
                 end
             end
             
-            subgraph User_Plane ["User Plane"]
+            subgraph User_Plane ["User Plane (Dados)"]
                 direction LR
-                UPF1("<b>UPF 1</b> (Internet)<br/>IP: 10.100.0.7<br/>Subnet: 10.45.0.0/16"):::up
-                UPF2("<b>UPF 2</b> (Slice2)<br/>IP: 10.100.0.8<br/>Subnet: 10.46.0.0/16"):::up
+                UPF1("<b>UPF 1</b> (Internet)<br/>IP: 10.100.0.7<br/>(Subnet UE: 10.45.0.1)"):::up
+                UPF2("<b>UPF 2</b> (Slice2)<br/>IP: 10.100.0.8<br/>(Subnet UE: 10.46.0.1)"):::up
             end
         end
 
         subgraph RAN ["Radio Access Network (UERANSIM)"]
             direction LR
-            subgraph NS_GNB1 ["Namespace: ns-gnb1"]
-                GNB1("<b>gNB 1</b><br/>IP: 10.100.0.30<br/>TAC: 1"):::ran
-                UE1("<b>UE 1</b><br/>Tun: 10.45.0.x"):::ue
-            end
+            GNB1("<b>gNB 1</b><br/>IP: 10.100.0.30"):::ran
+            UE1("<b>UE 1</b><br/>Tun: 10.45.0.x"):::ue
 
-            subgraph NS_GNB2 ["Namespace: ns-gnb2"]
-                GNB2("<b>gNB 2</b><br/>IP: 10.100.0.31<br/>TAC: 2"):::ran
-                UE2("<b>UE 2</b><br/>Tun: 10.46.0.x"):::ue
-            end
+            GNB2("<b>gNB 2</b><br/>IP: 10.100.0.31"):::ran
+            UE2("<b>UE 2</b><br/>Tun: 10.46.0.x"):::ue
         end
 
     end
 
-    subgraph Internet ["Internet"]
-        WWW((World Wide Web)):::ext
+    subgraph Internet ["External Network"]
+        WWW((Internet)):::ext
     end
 
-    %% Ligações
+    %% Ligações RAN -> Core
     GNB1 -- "N2 (SCTP)" --> AMF
     GNB2 -- "N2 (SCTP)" --> AMF
     GNB1 -- "N3 (GTP)" --> UPF1
     GNB2 -- "N3 (GTP)" --> UPF2
     
+    %% Ligações Internas Core
     AMF <--> SMF
     SMF <--> UPF1
     SMF <--> UPF2
     
+    %% Saída para Internet (NAT)
     UPF1 -- NAT --> WWW
     UPF2 -- NAT --> WWW
 
+    %% Ligações Rádio (Simuladas)
     UE1 -.-> GNB1
     UE2 -.-> GNB2
 
