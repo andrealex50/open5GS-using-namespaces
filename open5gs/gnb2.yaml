@@ -1,0 +1,20 @@
+mcc: '999'
+mnc: '70'
+nci: '0x000000011'  # ID diferente do gNB 1
+idLength: 32
+tac: 2              # TAC diferente (Requisito do projeto)
+
+linkIp: 10.100.0.31   # IP dentro do namespace ns-gnb2
+ngapIp: 10.100.0.31
+gtpIp: 10.100.0.31
+
+amfConfigs:
+  - address: 10.100.0.5
+    port: 38412
+
+slices:
+  - sst: 1
+  - sst: 2
+    sd: 0x112233
+
+ignoreStreamIds: true

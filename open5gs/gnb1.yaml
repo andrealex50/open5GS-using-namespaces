@@ -1,0 +1,23 @@
+mcc: '999'          # Mobile Country Code
+mnc: '70'           # Mobile Network Code
+nci: '0x000000010'  # gNB ID (tem de ser único)
+idLength: 32        # Tamanho do ID
+tac: 1              # Tracking Area Code (Importante: define a zona)
+
+linkIp: 10.100.0.30   # IP dentro do namespace ns-gnb1
+ngapIp: 10.100.0.30   # Interface para falar com o AMF
+gtpIp: 10.100.0.30    # Interface para dados de utilizador
+
+# Lista de AMFs para ligar
+amfConfigs:
+  - address: 10.100.0.5
+    port: 38412
+
+# Slices suportadas por esta torre
+slices:
+  - sst: 1
+  - sst: 2  # Suporta ambas as slices
+    sd: "112233"
+
+# Ignorar fluxos de dados desconhecidos
+ignoreStreamIds: true
