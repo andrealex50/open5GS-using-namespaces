@@ -62,7 +62,6 @@ Scripts localizados na raiz do projeto para gestão do ciclo de vida da rede.
 
 | Ficheiro | Função |
 |----------|--------|
-| `restart_open5gs.sh` | Script Principal. Reinicia todo o ambiente (Stop → Reset → Setup → Start). |
 | `setup_network.sh` | Cria a bridge br-5g, namespaces (ns-gnb1, ns-gnb2), IPs e rotas estáticas. |
 | `start_open5gs.sh` | Inicia os processos do Core (AMF, SMF, UPF, etc.) dentro dos namespaces apropriados. |
 | `stop_open5gs.sh` | Termina todos os processos e liberta recursos do sistema. |
@@ -86,10 +85,6 @@ Devem ser copiados para `/etc/open5gs/` antes de iniciar.
 Execute o script de reinício para preparar o ambiente limpo e iniciar os serviços centrais.
 
 ```bash
-# Opção A: Script tudo-em-um (Recomendado)
-sudo bash restart_open5gs.sh
-
-# Opção B: Execução manual passo-a-passo
 sudo bash stop_open5gs.sh
 sudo bash reset_network.sh
 sudo bash setup_network.sh

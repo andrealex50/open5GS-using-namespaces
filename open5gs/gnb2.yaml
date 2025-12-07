@@ -15,6 +15,6 @@ amfConfigs:
 slices:
   - sst: 1
   - sst: 2
-    sd: 112233
+    sd: 0x112233
 
 ignoreStreamIds: true
