@@ -293,6 +293,57 @@ flowchart TB
 
 ---
 
+
+# Network Slicing no Open5GS
+
+## 1. Definição das Slices 
+
+### Slice 1 (Padrão)
+- **SST (Slice/Service Type):** `1` 
+- **SD (Slice Differentiator):** Não definido (padrão)
+- **Serviço:** Acesso à internet geral
+- **APN/DNN:** `internet`
+
+### Slice 2 (Dedicada)
+- **SST:** `2` 
+- **SD:** `112233` 
+- **Serviço:** Rede isolada ou específica
+- **APN/DNN:** `slice2`
+
+## 2. Arquitetura de Acesso (RAN)
+
+A rede de acesso é composta por dois gNBs, cada um situado em uma área de rastreamento (TAC) distinta, simulando cobertura geográfica ou lógica separada.
+
+### gNB 1 (gnb1.yaml)
+- **Identificação:** TAC `1`
+- **Endereçamento IP:** `10.100.0.30`
+- **Suporte a Slices:** Configurado para transmitir (broadcast) suporte tanto à Slice 1 quanto à Slice 2
+- **Função:** Atuar como ponto de acesso primário para usuários de tráfego geral
+
+### gNB 2 (gnb2.yaml)
+- **Identificação:** TAC `2`
+- **Endereçamento IP:** `10.100.0.31`
+- **Suporte a Slices:** Também suporta Slice 1 e Slice 2
+- **Função:** Atuar como ponto de acesso secundário ou dedicado para testes de mobilidade e segregação
+
+## 3. Perfil dos Usuários (UEs)
+
+### UE 1 (ue1.yaml)
+- **Identificador:** `imsi-999700000000001`
+- **Ponto de Acesso:** Forçado a conectar-se via gNB 1 (`10.100.0.30`)
+- **Requisição de Serviço:** Solicita estabelecimento de sessão PDU na Slice 1 (SST 1)
+- **Comportamento:** O tráfego deste usuário é roteado para a APN `internet`, seguindo o fluxo padrão de banda larga
+
+### UE 2 (ue2.yaml)
+- **Identificador:** `imsi-999700000000002`
+- **Ponto de Acesso:** Forçado a conectar-se via gNB 2 (`10.100.0.31`)
+- **Requisição de Serviço:** Solicita explicitamente a Slice 2 (SST 2, SD `112233`)
+- **Comportamento:** O tráfego é isolado na APN `slice2`. O Core Network valida o par SST/SD e, se autorizado, estabelece o túnel GTP correspondente
+
+
+
+---
+
 ## Notas Importantes
 
 - A interface `uesimtun0` é criada automaticamente pelo UERANSIM quando o UE se conecta com sucesso

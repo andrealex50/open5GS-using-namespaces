@@ -78,7 +78,7 @@ db.subscribers.updateOne(
       "slice": [
         {
           "sst": 2,
-          "sd": "112233",
+          "sd": 112233,
           "default_indicator": true,
           "session": [
             {
@@ -89,9 +89,9 @@ db.subscribers.updateOne(
                 "uplink": { "value": 1, "unit": 3 }
               },
               "qos": {
-                "index": 9,
+                "index": 5,
                 "arp": {
-                  "priority_level": 8,
+                  "priority_level": 1,
                   "pre_emption_capability": 1,
                   "pre_emption_vulnerability": 1
                 }

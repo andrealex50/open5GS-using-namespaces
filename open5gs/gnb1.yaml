@@ -17,7 +17,7 @@ amfConfigs:
 slices:
   - sst: 1
   - sst: 2  # Suporta ambas as slices
-    sd: "112233"
+    sd: 112233
 
 # Ignorar fluxos de dados desconhecidos
 ignoreStreamIds: true

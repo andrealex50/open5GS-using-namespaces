@@ -46,7 +46,7 @@ pcf:
                   pre_emption_vulnerability: 1
                   pre_emption_capability: 1
         - sst: 2
-          sd: "112233"    # Aspas para Open5GS
+          sd: 112233   
           default_indicator: false
           session:
             - name: slice2
@@ -59,9 +59,9 @@ pcf:
                   value: 1
                   unit: 3
               qos:
-                index: 9
+                index: 5
                 arp:
-                  priority_level: 8
+                  priority_level: 1
                   pre_emption_vulnerability: 1
                   pre_emption_capability: 1
 
