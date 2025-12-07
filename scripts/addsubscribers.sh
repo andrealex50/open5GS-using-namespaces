@@ -78,7 +78,7 @@ db.subscribers.updateOne(
       "slice": [
         {
           "sst": 2,
-          "sd": 112233,
+          "sd": "112233",
           "default_indicator": true,
           "session": [
             {
