@@ -46,7 +46,7 @@ pcf:
                   pre_emption_vulnerability: 1
                   pre_emption_capability: 1
         - sst: 2
-          sd: "112233"   
+          sd: "112233"    
           default_indicator: false
           session:
             - name: slice2
