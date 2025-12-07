@@ -153,6 +153,37 @@ sudo ip netns exec ns-gnb2 ping -I uesimtun0 -c 4 8.8.8.8
 
 ---
 
+
+## Topologia de Rede e Endereçamento IP
+
+Abaixo encontra-se o mapa de IPs configurados dentro dos Namespaces Linux. Todos os componentes estão ligados à bridge central `br-5g` (Gateway: `10.100.0.1`).
+
+| Componente | Namespace | Interface | IP Fixo (Core) | Rede/Subnet |
+| :--- | :--- | :--- | :--- | :--- |
+| **MongoDB** | (Host) | br-5g | 10.100.0.1 | Core Network |
+| **NRF** | ns-nrf | eth0 | 10.100.0.10 | Core Network |
+| **AMF** | ns-amf | eth0 | 10.100.0.5 | Core Network |
+| **SMF** | ns-smf | eth0 | 10.100.0.4 | Core Network |
+| **UPF 1** | ns-upf1 | eth0 | 10.100.0.7 | Core Network |
+| **UPF 2** | ns-upf2 | eth0 | 10.100.0.8 | Core Network |
+| **AUSF** | ns-ausf | eth0 | 10.100.0.11 | Core Network |
+| **UDM** | ns-udm | eth0 | 10.100.0.12 | Core Network |
+| **PCF** | ns-pcf | eth0 | 10.100.0.13 | Core Network |
+| **NSSF** | ns-nssf | eth0 | 10.100.0.14 | Core Network |
+| **BSF** | ns-bsf | eth0 | 10.100.0.15 | Core Network |
+| **UDR** | ns-udr | eth0 | 10.100.0.20 | Core Network |
+| **SCP** | ns-scp | eth0 | 10.100.0.200 | Core Network |
+| **gNB 1** | ns-gnb1 | eth0 | 10.100.0.30 | RAN (Rádio) |
+| **gNB 2** | ns-gnb2 | eth0 | 10.100.0.31 | RAN (Rádio) |
+
+### Endereçamento dos Utilizadores (Slicing)
+
+| UE (User Equipment) | Ligado a | Slice ID | IP Atribuído (Tun) | Gateway (UPF) |
+| :--- | :--- | :--- | :--- | :--- |
+| **UE 1** | gNB 1 | SST: 1 (Internet) | `10.45.0.x` | 10.45.0.1 (UPF1) |
+| **UE 2** | gNB 2 | SST: 2 (Serviços) | `10.46.0.x` | 10.46.0.1 (UPF2) |
+
+
 ## 5. Arquitetura do Sistema
 
 ```mermaid
