@@ -175,8 +175,8 @@ Abaixo encontra-se o mapa de IPs configurados dentro dos Namespaces Linux. Todos
 
 | UE (User Equipment) | Ligado a | Slice ID | IP Atribuído (Tun) | Gateway (UPF) |
 | :--- | :--- | :--- | :--- | :--- |
-| **UE 1** | gNB 1 | SST: 1 (Internet) | `10.45.0.x` | 10.45.0.1 (UPF1) |
-| **UE 2** | gNB 2 | SST: 2 (Serviços) | `10.46.0.x` | 10.46.0.1 (UPF2) |
+| **UE 1** | gNB 1 | SST: 1 (Internet) | `10.45.x.x` | 10.45.0.1 (UPF1) |
+| **UE 2** | gNB 2 | SST: 2 (Serviços) | `10.46.x.x` | 10.46.0.1 (UPF2) |
 
 
 ## 5. Arquitetura do Sistema
@@ -225,10 +225,10 @@ flowchart TB
         subgraph RAN ["Radio Access Network (UERANSIM)"]
             direction LR
             GNB1("<b>gNB 1</b><br/>IP: 10.100.0.30"):::ran
-            UE1("<b>UE 1</b><br/>Tun: 10.45.0.x"):::ue
+            UE1("<b>UE 1</b><br/>Tun: 10.45.x.x"):::ue
 
             GNB2("<b>gNB 2</b><br/>IP: 10.100.0.31"):::ran
-            UE2("<b>UE 2</b><br/>Tun: 10.46.0.x"):::ue
+            UE2("<b>UE 2</b><br/>Tun: 10.46.x.x"):::ue
         end
 
     end
